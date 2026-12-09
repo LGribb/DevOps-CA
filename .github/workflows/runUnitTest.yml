@@ -1,0 +1,25 @@
+name: runUnitTest.yml
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.test }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # one failing check doesn't cancel the others
+      matrix:
+        test: [testAddition, testSubtraction, testSuite]
+    defaults:
+      run:
+        working-directory: addSubProject/src/test/python
+    env:
+      PYTHONPATH: ../../main/python:../.. # src/main/python and src/, so tests can import your code
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m unittest -v ${{ matrix.test }}
